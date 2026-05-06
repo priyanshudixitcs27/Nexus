@@ -1,2 +1,2 @@
 # Nexus
-it is web tech project 
+it is web tech project .
