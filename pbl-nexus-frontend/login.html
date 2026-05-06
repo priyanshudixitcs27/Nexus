@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PBL Nexus – Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="login.css"/>
+</head>
+<body>
+
+<div class="login-wrapper">
+  <div class="brand">
+    <div class="brand-icon">🎓</div>
+    <h1>PBL Nexus</h1>
+    <p>Project-Based Learning Management System</p>
+  </div>
+
+  <div class="card">
+    <h2>Welcome back</h2>
+    <p class="subtitle">Sign in to your account to continue</p>
+
+    <div class="alert" id="errorMsg"></div>
+
+    <div class="field">
+      <label>Email Address</label>
+      <input type="email" id="email" placeholder="you@pbl.com" />
+    </div>
+
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="••••••••" />
+    </div>
+
+    <button class="btn-login" id="loginBtn" onclick="login()">Sign In</button>
+
+    <div class="demo-creds">
+      <p>Demo Credentials</p>
+      <div class="cred">Admin → <span>admin@pbl.com</span> / <span>admin123</span></div>
+      <div class="cred">Student → <span>alice@pbl.com</span> / <span>alice123</span></div>
+    </div>
+  </div>
+</div>
+
+<script src="login.js"></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PBL Nexus – Submit Task</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #111318;
+      --surface2: #161a22;
+      --border: #1e2330;
+      --accent: #c9a84c;
+      --accent-dim: rgba(201,168,76,0.10);
+      --text: #e8e6e0;
+      --muted: #6b7280;
+      --success: #4caf7d;
+      --error: #e05252;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); min-height: 100vh; }
+    nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-brand { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--accent); }
+    .btn-back { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; text-decoration: none; }
+    .main { max-width: 680px; margin: 0 auto; padding: 48px 24px; }
+    .page-header { margin-bottom: 36px; }
+    .page-header h1 { font-family: 'Playfair Display', serif; font-size: 30px; margin-bottom: 8px; }
+    .page-header p { font-size: 14px; color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px 32px; margin-bottom: 20px; }
+    .card-title { font-family: 'Playfair Display', serif; font-size: 16px; margin-bottom: 20px; }
+    .field { margin-bottom: 20px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+    .field select, .field input, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; }
+    .field input[type="file"] { padding: 10px; cursor: pointer; color: var(--muted); }
+    .field textarea { resize: vertical; min-height: 100px; }
+    .field select:focus, .field input:focus, .field textarea:focus { border-color: var(--accent); }
+    .btn-submit { width: 100%; background: var(--accent); color: #0a0c10; border: none; border-radius: 9px; padding: 14px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 4px; }
+    .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+    .success-card { background: var(--surface); border: 1px solid rgba(76,175,125,0.3); border-radius: 14px; padding: 48px 32px; text-align: center; display: none; }
+    .success-icon { font-size: 48px; margin-bottom: 16px; }
+    .success-card h2 { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--success); margin-bottom: 8px; }
+    .success-card p { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+    .btn-back-dash { background: var(--accent-dim); border: 1px solid rgba(201,168,76,0.3); color: var(--accent); padding: 10px 24px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-block; }
+    .alert { padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; }
+    .alert.error { background: rgba(224,82,82,0.1); border: 1px solid rgba(224,82,82,0.3); color: var(--error); display: block; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">🎓 PBL Nexus</div>
+  <a href="student-dashboard.html" class="btn-back">← Back to Dashboard</a>
+</nav>
+
+<div class="main">
+  <div class="page-header">
+    <h1>Submit Project</h1>
+    <p>Upload your file for a task and submit it to your instructor.</p>
+  </div>
+
+  <div id="formSection">
+    <div class="card">
+      <div class="card-title">📋 Select Task</div>
+      <div class="alert" id="errorMsg"></div>
+      <div class="field">
+        <label>Task</label>
+        <select id="taskSelect">
+          <option value="">-- Loading tasks... --</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📎 Upload File</div>
+      <div class="field">
+        <label>Select File (PDF, DOC, ZIP, etc.)</label>
+        <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.zip,.txt"/>
+      </div>
+      <div class="field">
+        <label>Notes for Instructor (Optional)</label>
+        <textarea id="notes" placeholder="Any comments about your submission..."></textarea>
+      </div>
+    </div>
+
+    <button class="btn-submit" id="submitBtn" onclick="submitProject()">
+      Submit Project →
+    </button>
+  </div>
+
+  <div class="success-card" id="successCard">
+    <div class="success-icon">✅</div>
+    <h2>Submitted Successfully!</h2>
+    <p>Your project has been submitted. Your instructor will review it soon.</p>
+    <a href="student-dashboard.html" class="btn-back-dash">← Back to Dashboard</a>
+  </div>
+</div>
+
+<script>
+  const API = "http://localhost:3000";
+  let user = null;
+
+  window.onload = () => {
+    const stored = localStorage.getItem("user");
+    if (!stored) return window.location.href = "login.html";
+    user = JSON.parse(stored);
+    if (user.role !== "student") return window.location.href = "admin-dashboard.html";
+    loadTasks();
+  };
+
+  async function loadTasks() {
+    try {
+      const res = await fetch(`${API}/tasks/${user.id}`);
+      const data = await res.json();
+      const select = document.getElementById("taskSelect");
+      if (!data.tasks || data.tasks.length === 0) {
+        select.innerHTML = '<option value="">No tasks assigned</option>';
+        return;
+      }
+      select.innerHTML = '<option value="">-- Select a task --</option>' +
+        data.tasks.map(t => `<option value="${t.id}">${t.title}</option>`).join("");
+
+      // Auto select task agar dashboard se aaye hain
+      const savedTaskId = localStorage.getItem("selectedTaskId");
+      if (savedTaskId) {
+        select.value = savedTaskId;
+        localStorage.removeItem("selectedTaskId");
+      }
+    } catch {
+      document.getElementById("taskSelect").innerHTML = '<option value="">Could not load tasks</option>';
+    }
+  }
+
+  async function submitProject() {
+    const taskId = document.getElementById("taskSelect").value;
+    const notes = document.getElementById("notes").value.trim();
+    const fileInput = document.getElementById("fileInput");
+    const errorMsg = document.getElementById("errorMsg");
+    const btn = document.getElementById("submitBtn");
+
+    errorMsg.className = "alert";
+
+    if (!taskId) {
+      errorMsg.className = "alert error";
+      errorMsg.textContent = "Please select a task.";
+      return;
+    }
+
+    if (!fileInput.files[0]) {
+      errorMsg.className = "alert error";
+      errorMsg.textContent = "Please select a file to upload!";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Submitting...";
+
+    const formData = new FormData();
+    formData.append("task_id", taskId);
+    formData.append("student_id", user.id);
+    formData.append("notes", notes);
+    formData.append("file", fileInput.files[0]);
+
+    try {
+      const res = await fetch(`${API}/submit`, {
+        method: "POST",
+        body: formData
+      });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById("formSection").style.display = "none";
+        document.getElementById("successCard").style.display = "block";
+      } else {
+        errorMsg.className = "alert error";
+        errorMsg.textContent = data.message || "Submission failed.";
+      }
+    } catch {
+      errorMsg.className = "alert error";
+      errorMsg.textContent = "Cannot connect to server!";
+    }
+
+    btn.disabled = false;
+    btn.textContent = "Submit Project →";
+  }
+</script>
+</body>
+</html>

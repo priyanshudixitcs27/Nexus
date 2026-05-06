@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PBL Nexus – Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #111318;
+      --surface2: #161a22;
+      --border: #1e2330;
+      --accent: #c9a84c;
+      --accent-dim: rgba(201,168,76,0.10);
+      --text: #e8e6e0;
+      --muted: #6b7280;
+      --submitted: #4a90d9;
+      --reviewed: #e09c3a;
+      --approved: #4caf7d;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); min-height: 100vh; }
+    nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .nav-brand { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .admin-badge { background: var(--accent-dim); border: 1px solid rgba(201,168,76,0.2); color: var(--accent); font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px; }
+    .btn-logout { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+    .btn-logout:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-nav { background: var(--accent-dim); border: 1px solid rgba(201,168,76,0.3); color: var(--accent); padding: 6px 14px; border-radius: 6px; font-size: 13px; text-decoration: none; transition: all 0.2s; }
+    .btn-nav:hover { background: rgba(201,168,76,0.2); }
+    .main { max-width: 1100px; margin: 0 auto; padding: 36px 24px; }
+    .page-header { margin-bottom: 32px; }
+    .page-header h1 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 6px; }
+    .page-header p { font-size: 14px; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; position: relative; overflow: hidden; }
+    .stat-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; }
+    .stat-card.s1::after { background: var(--submitted); }
+    .stat-card.s2::after { background: var(--reviewed); }
+    .stat-card.s3::after { background: var(--approved); }
+    .stat-card .count { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; line-height: 1; margin-bottom: 6px; }
+    .stat-card.s1 .count { color: var(--submitted); }
+    .stat-card.s2 .count { color: var(--reviewed); }
+    .stat-card.s3 .count { color: var(--approved); }
+    .stat-card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 16px; }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--surface2); border-bottom: 1px solid var(--border); }
+    th { text-align: left; padding: 13px 20px; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+    td { padding: 16px 20px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.01); }
+    .status-badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+    .status-badge.submitted { background: rgba(74,144,217,0.15); color: var(--submitted); }
+    .status-badge.reviewed { background: rgba(224,156,58,0.15); color: var(--reviewed); }
+    .status-badge.approved { background: rgba(76,175,125,0.15); color: var(--approved); }
+    .btn-grade { background: var(--accent-dim); border: 1px solid rgba(201,168,76,0.3); color: var(--accent); padding: 6px 14px; border-radius: 6px; font-size: 12px; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s; }
+    .btn-grade:hover { background: rgba(201,168,76,0.2); }
+    .btn-grade:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-download { background: rgba(74,144,217,0.1); border: 1px solid rgba(74,144,217,0.3); color: var(--submitted); padding: 6px 14px; border-radius: 6px; font-size: 12px; font-family: 'DM Sans', sans-serif; cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn-download:hover { background: rgba(74,144,217,0.2); }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 200; backdrop-filter: blur(4px); }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px; width: 100%; max-width: 460px; }
+    .modal h3 { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 6px; }
+    .modal p { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 7px; }
+    .field input, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none; }
+    .field textarea { resize: vertical; min-height: 80px; }
+    .field input:focus, .field textarea:focus { border-color: var(--accent); }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+    .btn-cancel { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 9px 18px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; }
+    .btn-confirm { background: var(--accent); border: none; color: #0a0c10; padding: 9px 18px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 20px; font-size: 13px; z-index: 300; transform: translateY(80px); opacity: 0; transition: all 0.3s ease; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-color: var(--approved); color: var(--approved); }
+    .toast.error { border-color: #e05252; color: #e05252; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">🎓 PBL Nexus</div>
+  <div class="nav-right">
+    <span class="admin-badge">Admin</span>
+    <a href="assign-task.html" class="btn-nav">+ Assign Task</a>
+    <a href="add-user.html" class="btn-nav">+ Add User</a>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="page-header">
+    <h1>Admin Dashboard</h1>
+    <p>Review student submissions and assign grades</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card s1">
+      <div class="count" id="submittedCount">0</div>
+      <div class="label">Submitted</div>
+    </div>
+    <div class="stat-card s2">
+      <div class="count" id="reviewedCount">0</div>
+      <div class="label">Reviewed</div>
+    </div>
+    <div class="stat-card s3">
+      <div class="count" id="approvedCount">0</div>
+      <div class="label">Approved</div>
+    </div>
+  </div>
+
+  <div class="section-title">📁 All Submissions</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Task</th>
+          <th>File</th>
+          <th>Notes</th>
+          <th>Status</th>
+          <th>Submitted</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="submissionsBody">
+        <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" id="gradeModal">
+  <div class="modal">
+    <h3>Grade Submission</h3>
+    <p id="gradeModalInfo">Assign marks and feedback</p>
+    <input type="hidden" id="gradeSubId"/>
+    <div class="field">
+      <label>Marks (out of 100)</label>
+      <input type="number" id="marks" placeholder="e.g. 85" min="0" max="100"/>
+    </div>
+    <div class="field">
+      <label>Feedback</label>
+      <textarea id="feedback" placeholder="Write your feedback here..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm" onclick="submitGrade()">Submit Grade</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = "http://localhost:3000";
+  let user = null;
+
+  window.onload = () => {
+    const stored = localStorage.getItem("user");
+    if (!stored) return window.location.href = "login.html";
+    user = JSON.parse(stored);
+    if (user.role !== "admin") return window.location.href = "student-dashboard.html";
+    document.getElementById("adminName") && (document.getElementById("adminName").textContent = user.name);
+    fetchSubmissions();
+  };
+
+  async function fetchSubmissions() {
+    try {
+      const res = await fetch(`${API}/submissions`);
+      const data = await res.json();
+      renderSubmissions(data.submissions);
+    } catch {
+      document.getElementById("submissionsBody").innerHTML =
+        '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">Could not load. Is backend running?</td></tr>';
+    }
+  }
+
+  function renderSubmissions(subs) {
+    const tbody = document.getElementById("submissionsBody");
+    if (!subs || subs.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">No submissions yet.</td></tr>';
+      return;
+    }
+    document.getElementById("submittedCount").textContent = subs.filter(s => s.status === "submitted").length;
+    document.getElementById("reviewedCount").textContent = subs.filter(s => s.status === "reviewed").length;
+    document.getElementById("approvedCount").textContent = subs.filter(s => s.status === "approved").length;
+
+    tbody.innerHTML = subs.map(sub => `
+      <tr>
+        <td><strong>${sub.student_name}</strong></td>
+        <td>${sub.task_title}</td>
+        <td>${sub.file_name ? `<a class="btn-download" href="${API}/uploads/${sub.file_name}" target="_blank">⬇ Download</a>` : '<span style="color:var(--muted)">No file</span>'}</td>
+        <td style="max-width:160px;color:var(--muted)">${sub.notes || "—"}</td>
+        <td><span class="status-badge ${sub.status}">${sub.status}</span></td>
+        <td style="color:var(--muted)">${sub.submitted_at ? sub.submitted_at.split("T")[0] : "—"}</td>
+        <td>
+          <button class="btn-grade"
+            onclick="openGradeModal(${sub.submission_id}, '${sub.student_name}', '${sub.task_title}')"
+            ${sub.status === "reviewed" || sub.status === "approved" ? "disabled" : ""}>
+            ${sub.status === "submitted" ? "Grade" : "Graded ✓"}
+          </button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  function openGradeModal(subId, studentName, taskTitle) {
+    document.getElementById("gradeSubId").value = subId;
+    document.getElementById("gradeModalInfo").textContent = `${studentName} — ${taskTitle}`;
+    document.getElementById("marks").value = "";
+    document.getElementById("feedback").value = "";
+    document.getElementById("gradeModal").classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("gradeModal").classList.remove("open");
+  }
+
+  async function submitGrade() {
+    const subId = document.getElementById("gradeSubId").value;
+    const marks = document.getElementById("marks").value;
+    const feedback = document.getElementById("feedback").value.trim();
+    if (!marks) { showToast("Please enter marks.", "error"); return; }
+    try {
+      const res = await fetch(`${API}/grade`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ submission_id: subId, marks: parseInt(marks), feedback })
+      });
+      const data = await res.json();
+      showToast(data.message, "success");
+      closeModal();
+      fetchSubmissions();
+    } catch {
+      showToast("Failed to submit grade.", "error");
+    }
+  }
+
+  function showToast(msg, type) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.className = `toast ${type} show`;
+    setTimeout(() => toast.className = "toast", 3000);
+  }
+
+  function logout() {
+    localStorage.removeItem("user");
+    window.location.href = "login.html";
+  }
+</script>
+</body>
+</html>
