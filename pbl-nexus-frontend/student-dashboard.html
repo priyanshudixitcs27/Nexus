@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PBL Nexus – Student Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #111318;
+      --surface2: #161a22;
+      --border: #1e2330;
+      --accent: #c9a84c;
+      --accent-dim: rgba(201,168,76,0.10);
+      --text: #e8e6e0;
+      --muted: #6b7280;
+      --todo: #4a90d9;
+      --inprogress: #e09c3a;
+      --completed: #4caf7d;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); min-height: 100vh; }
+    nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .nav-brand { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 16px; }
+    .nav-user { font-size: 13px; color: var(--muted); }
+    .nav-user span { color: var(--text); font-weight: 500; }
+    .btn-logout { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+    .btn-logout:hover { border-color: var(--accent); color: var(--accent); }
+    .main { max-width: 1100px; margin: 0 auto; padding: 36px 24px; }
+    .page-header { margin-bottom: 32px; }
+    .page-header h1 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 6px; }
+    .page-header p { font-size: 14px; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; position: relative; overflow: hidden; }
+    .stat-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; }
+    .stat-card.todo::after { background: var(--todo); }
+    .stat-card.inprogress::after { background: var(--inprogress); }
+    .stat-card.completed::after { background: var(--completed); }
+    .stat-card .count { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; line-height: 1; margin-bottom: 6px; }
+    .stat-card.todo .count { color: var(--todo); }
+    .stat-card.inprogress .count { color: var(--inprogress); }
+    .stat-card.completed .count { color: var(--completed); }
+    .stat-card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 16px; }
+    .tasks-grid { display: grid; gap: 14px; }
+    .task-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; transition: border-color 0.2s; }
+    .task-card:hover { border-color: rgba(201,168,76,0.3); }
+    .task-info { flex: 1; }
+    .task-title { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+    .task-desc { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .task-due { font-size: 12px; color: var(--muted); }
+    .task-due span { color: var(--accent); }
+    .task-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+    .status-badge.todo { background: rgba(74,144,217,0.15); color: var(--todo); }
+    .status-badge.inprogress { background: rgba(224,156,58,0.15); color: var(--inprogress); }
+    .status-badge.completed { background: rgba(76,175,125,0.15); color: var(--completed); }
+    .status-select { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 7px; font-size: 12px; font-family: 'DM Sans', sans-serif; cursor: pointer; outline: none; }
+    .btn-submit { background: var(--accent-dim); border: 1px solid rgba(201,168,76,0.3); color: var(--accent); padding: 7px 14px; border-radius: 7px; font-size: 12px; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s; }
+    .btn-submit:hover { background: rgba(201,168,76,0.2); }
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); font-size: 14px; }
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 20px; font-size: 13px; z-index: 300; transform: translateY(80px); opacity: 0; transition: all 0.3s ease; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-color: var(--completed); color: var(--completed); }
+    .toast.error { border-color: #e05252; color: #e05252; }
+    .grades-grid { display: grid; gap: 14px; margin-top: 8px; }
+    .grade-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .grade-marks { font-family: 'Playfair Display', serif; font-size: 36px; color: var(--accent); text-align: center; }
+    .grade-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; text-align: center; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">🎓 PBL Nexus</div>
+  <div class="nav-right">
+    <div class="nav-user">Logged in as <span id="userName">Student</span></div>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="page-header">
+    <h1>Student Dashboard</h1>
+    <p>Track your tasks and submit your project work</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card todo">
+      <div class="count" id="todoCount">0</div>
+      <div class="label">To Do</div>
+    </div>
+    <div class="stat-card inprogress">
+      <div class="count" id="inprogressCount">0</div>
+      <div class="label">In Progress</div>
+    </div>
+    <div class="stat-card completed">
+      <div class="count" id="completedCount">0</div>
+      <div class="label">Completed</div>
+    </div>
+  </div>
+
+  <div class="section-title">📋 My Tasks</div>
+  <div class="tasks-grid" id="taskList">
+    <div class="empty-state">Loading tasks...</div>
+  </div>
+
+  <div style="margin-top:40px">
+    <div class="section-title">🏆 My Grades</div>
+    <div class="grades-grid" id="gradesList">
+      <div class="empty-state">Loading grades...</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = "http://localhost:3000";
+  let user = null;
+
+  window.onload = () => {
+    const stored = localStorage.getItem("user");
+    if (!stored) return window.location.href = "login.html";
+    user = JSON.parse(stored);
+    if (user.role !== "student") return window.location.href = "admin-dashboard.html";
+    document.getElementById("userName").textContent = user.name;
+    fetchTasks();
+    fetchGrades();
+  };
+
+  async function fetchTasks() {
+    try {
+      const res = await fetch(`${API}/tasks/${user.id}`);
+      const data = await res.json();
+      renderTasks(data.tasks);
+    } catch {
+      document.getElementById("taskList").innerHTML = '<div class="empty-state">Could not load tasks. Is backend running?</div>';
+    }
+  }
+
+  function renderTasks(tasks) {
+    const list = document.getElementById("taskList");
+    if (!tasks || tasks.length === 0) {
+      list.innerHTML = '<div class="empty-state">No tasks assigned yet.</div>';
+      return;
+    }
+    document.getElementById("todoCount").textContent = tasks.filter(t => t.status === "todo").length;
+    document.getElementById("inprogressCount").textContent = tasks.filter(t => t.status === "inprogress").length;
+    document.getElementById("completedCount").textContent = tasks.filter(t => t.status === "completed").length;
+
+    list.innerHTML = tasks.map(task => `
+      <div class="task-card">
+        <div class="task-info">
+          <div class="task-title">${task.title}</div>
+          <div class="task-desc">${task.description || "No description"}</div>
+          <div class="task-due">Due: <span>${task.due_date ? task.due_date.split("T")[0] : "N/A"}</span></div>
+        </div>
+        <div class="task-actions">
+          <span class="status-badge ${task.status}">${task.status}</span>
+          <select class="status-select" onchange="updateStatus(${task.id}, this.value)">
+            <option value="todo" ${task.status === "todo" ? "selected" : ""}>To Do</option>
+            <option value="inprogress" ${task.status === "inprogress" ? "selected" : ""}>In Progress</option>
+            <option value="completed" ${task.status === "completed" ? "selected" : ""}>Completed</option>
+          </select>
+          <button class="btn-submit" onclick="goToSubmit(${task.id})">Submit</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function updateStatus(taskId, status) {
+    try {
+      const res = await fetch(`${API}/tasks/${taskId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+      const data = await res.json();
+      showToast(data.message, "success");
+      fetchTasks();
+    } catch {
+      showToast("Failed to update status.", "error");
+    }
+  }
+
+  function goToSubmit(taskId) {
+    localStorage.setItem("selectedTaskId", taskId);
+    window.location.href = "task-submission.html";
+  }
+
+  async function fetchGrades() {
+    try {
+      const res = await fetch(`${API}/grades/${user.id}`);
+      const data = await res.json();
+      const list = document.getElementById("gradesList");
+      if (!data.grades || data.grades.length === 0) {
+        list.innerHTML = '<div class="empty-state">No grades yet.</div>';
+        return;
+      }
+      list.innerHTML = data.grades.map(g => `
+        <div class="grade-card">
+          <div class="task-info">
+            <div class="task-title">${g.task_title}</div>
+            <div class="task-desc">${g.feedback || "No feedback"}</div>
+            <div class="task-due">Graded: <span>${g.graded_at ? g.graded_at.split("T")[0] : "N/A"}</span></div>
+          </div>
+          <div>
+            <div class="grade-marks">${g.marks}</div>
+            <div class="grade-label">Marks</div>
+          </div>
+        </div>
+      `).join("");
+    } catch {
+      document.getElementById("gradesList").innerHTML = '<div class="empty-state">Could not load grades.</div>';
+    }
+  }
+
+  function showToast(msg, type) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.className = `toast ${type} show`;
+    setTimeout(() => toast.className = "toast", 3000);
+  }
+
+  function logout() {
+    localStorage.removeItem("user");
+    window.location.href = "login.html";
+  }
+</script>
+</body>
+</html>

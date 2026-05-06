@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PBL Nexus – Add User</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #111318;
+      --border: #1e2330;
+      --accent: #c9a84c;
+      --accent-dim: rgba(201,168,76,0.10);
+      --text: #e8e6e0;
+      --muted: #6b7280;
+      --success: #4caf7d;
+      --error: #e05252;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); min-height: 100vh; }
+    nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-brand { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--accent); }
+    .btn-back { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; text-decoration: none; }
+    .main { max-width: 500px; margin: 0 auto; padding: 48px 24px; }
+    .page-header { margin-bottom: 32px; }
+    .page-header h1 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 6px; }
+    .page-header p { font-size: 14px; color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 32px; position: relative; }
+    .card::before { content: ''; position: absolute; top: 0; left: 20%; right: 20%; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+    .field { margin-bottom: 20px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+    .field input, .field select { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; transition: border-color 0.2s; }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+    .field select option { background: var(--surface); }
+    .btn-add { width: 100%; background: var(--accent); color: #0a0c10; border: none; border-radius: 9px; padding: 13px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 4px; transition: opacity 0.2s; }
+    .btn-add:hover { opacity: 0.9; }
+    .btn-add:disabled { opacity: 0.4; cursor: not-allowed; }
+    .alert { padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; }
+    .alert.error { background: rgba(224,82,82,0.1); border: 1px solid rgba(224,82,82,0.3); color: var(--error); display: block; }
+    .alert.success { background: rgba(76,175,125,0.1); border: 1px solid rgba(76,175,125,0.3); color: var(--success); display: block; }
+    .users-list { margin-top: 32px; }
+    .users-list h2 { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 16px; }
+    .user-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .user-name { font-size: 14px; font-weight: 500; }
+    .user-email { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .role-badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; text-transform: uppercase; }
+    .role-badge.admin { background: var(--accent-dim); color: var(--accent); }
+    .role-badge.student { background: rgba(74,144,217,0.15); color: #4a90d9; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">🎓 PBL Nexus</div>
+  <a href="admin-dashboard.html" class="btn-back">← Back to Dashboard</a>
+</nav>
+
+<div class="main">
+  <div class="page-header">
+    <h1>Add New User</h1>
+    <p>Add a new student or admin to the system</p>
+  </div>
+
+  <div class="card">
+    <div class="alert" id="alertMsg"></div>
+
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" id="name" placeholder="e.g. Rahul Singh"/>
+    </div>
+
+    <div class="field">
+      <label>Email Address</label>
+      <input type="email" id="email" placeholder="e.g. rahul@pbl.com"/>
+    </div>
+
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Set a password"/>
+    </div>
+
+    <div class="field">
+      <label>Role</label>
+      <select id="role">
+        <option value="student">Student</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+
+    <button class="btn-add" id="addBtn" onclick="addUser()">Add User →</button>
+  </div>
+
+  <!-- Users List -->
+  <div class="users-list">
+    <h2>👥 All Users</h2>
+    <div id="usersList">Loading...</div>
+  </div>
+</div>
+
+<script>
+  const API = "http://localhost:3000";
+
+  window.onload = () => {
+    const stored = localStorage.getItem("user");
+    if (!stored) return window.location.href = "login.html";
+    const user = JSON.parse(stored);
+    if (user.role !== "admin") return window.location.href = "student-dashboard.html";
+    fetchUsers();
+  };
+
+  async function addUser() {
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const role = document.getElementById("role").value;
+    const alertMsg = document.getElementById("alertMsg");
+    const btn = document.getElementById("addBtn");
+
+    alertMsg.className = "alert";
+
+    if (!name || !email || !password) {
+      alertMsg.className = "alert error";
+      alertMsg.textContent = "Sab fields bharein!";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Adding...";
+
+    try {
+      const res = await fetch(`${API}/adduser`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password, role })
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        alertMsg.className = "alert success";
+        alertMsg.textContent = data.message;
+        document.getElementById("name").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("password").value = "";
+        fetchUsers();
+      } else {
+        alertMsg.className = "alert error";
+        alertMsg.textContent = data.message;
+      }
+    } catch {
+      alertMsg.className = "alert error";
+      alertMsg.textContent = "Cannot connect to server!";
+    }
+
+    btn.disabled = false;
+    btn.textContent = "Add User →";
+  }
+
+  async function fetchUsers() {
+    try {
+      const res = await fetch(`${API}/users`);
+      const data = await res.json();
+      const list = document.getElementById("usersList");
+
+      list.innerHTML = data.users.map(u => `
+        <div class="user-card">
+          <div>
+            <div class="user-name">${u.name}</div>
+            <div class="user-email">${u.email}</div>
+          </div>
+          <span class="role-badge ${u.role}">${u.role}</span>
+        </div>
+      `).join("");
+    } catch {
+      document.getElementById("usersList").textContent = "Could not load users.";
+    }
+  }
+</script>
+</body>
+</html>

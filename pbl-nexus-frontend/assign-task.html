@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PBL Nexus – Assign Task</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #111318;
+      --border: #1e2330;
+      --accent: #c9a84c;
+      --accent-dim: rgba(201,168,76,0.10);
+      --text: #e8e6e0;
+      --muted: #6b7280;
+      --success: #4caf7d;
+      --error: #e05252;
+      --todo: #4a90d9;
+      --inprogress: #e09c3a;
+      --completed: #4caf7d;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); min-height: 100vh; }
+    nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-brand { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--accent); }
+    .btn-back { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; text-decoration: none; }
+    .main { max-width: 600px; margin: 0 auto; padding: 48px 24px; }
+    .page-header { margin-bottom: 32px; }
+    .page-header h1 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 6px; }
+    .page-header p { font-size: 14px; color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 32px; position: relative; margin-bottom: 24px; }
+    .card::before { content: ''; position: absolute; top: 0; left: 20%; right: 20%; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+    .card-title { font-family: 'Playfair Display', serif; font-size: 16px; margin-bottom: 20px; }
+    .field { margin-bottom: 20px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+    .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; transition: border-color 0.2s; }
+    .field textarea { resize: vertical; min-height: 80px; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+    .field select option { background: var(--surface); }
+    .btn-assign { width: 100%; background: var(--accent); color: #0a0c10; border: none; border-radius: 9px; padding: 13px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+    .btn-assign:hover { opacity: 0.9; }
+    .btn-assign:disabled { opacity: 0.4; cursor: not-allowed; }
+    .alert { padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; }
+    .alert.error { background: rgba(224,82,82,0.1); border: 1px solid rgba(224,82,82,0.3); color: var(--error); display: block; }
+    .alert.success { background: rgba(76,175,125,0.1); border: 1px solid rgba(76,175,125,0.3); color: var(--success); display: block; }
+    .tasks-list h2 { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 16px; }
+    .task-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .task-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+    .task-meta { font-size: 12px; color: var(--muted); }
+    .status-badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; text-transform: uppercase; }
+    .status-badge.todo { background: rgba(74,144,217,0.15); color: var(--todo); }
+    .status-badge.inprogress { background: rgba(224,156,58,0.15); color: var(--inprogress); }
+    .status-badge.completed { background: rgba(76,175,125,0.15); color: var(--completed); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">🎓 PBL Nexus</div>
+  <a href="admin-dashboard.html" class="btn-back">← Back to Dashboard</a>
+</nav>
+
+<div class="main">
+  <div class="page-header">
+    <h1>Assign Task</h1>
+    <p>Create a new task and assign it to a student</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Task Details</div>
+    <div class="alert" id="alertMsg"></div>
+
+    <div class="field">
+      <label>Task Title</label>
+      <input type="text" id="title" placeholder="e.g. Final Project Report"/>
+    </div>
+
+    <div class="field">
+      <label>Description</label>
+      <textarea id="description" placeholder="Task details..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>Due Date</label>
+      <input type="date" id="due_date"/>
+    </div>
+
+    <div class="field">
+      <label>Assign To (Student)</label>
+      <select id="studentSelect">
+        <option value="">-- Loading students... --</option>
+      </select>
+    </div>
+
+    <button class="btn-assign" id="assignBtn" onclick="assignTask()">
+      Assign Task →
+    </button>
+  </div>
+
+  <!-- All Tasks List -->
+  <div class="tasks-list">
+    <h2>📌 All Assigned Tasks</h2>
+    <div id="tasksList">Loading...</div>
+  </div>
+</div>
+
+<script>
+  const API = "http://localhost:3000";
+
+  window.onload = () => {
+    const stored = localStorage.getItem("user");
+    if (!stored) return window.location.href = "login.html";
+    const user = JSON.parse(stored);
+    if (user.role !== "admin") return window.location.href = "student-dashboard.html";
+    loadStudents();
+    loadAllTasks();
+  };
+
+  async function loadStudents() {
+    try {
+      const res = await fetch(`${API}/users`);
+      const data = await res.json();
+      const select = document.getElementById("studentSelect");
+      const students = data.users.filter(u => u.role === "student");
+      if (students.length === 0) {
+        select.innerHTML = '<option value="">No students found</option>';
+        return;
+      }
+      select.innerHTML = '<option value="">-- Select Student --</option>' +
+        students.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+    } catch {
+      document.getElementById("studentSelect").innerHTML = '<option value="">Could not load</option>';
+    }
+  }
+
+  async function loadAllTasks() {
+    try {
+      const res = await fetch(`${API}/alltasks`);
+      const data = await res.json();
+      const list = document.getElementById("tasksList");
+      if (!data.tasks || data.tasks.length === 0) {
+        list.innerHTML = '<p style="color:var(--muted);font-size:14px">No tasks yet.</p>';
+        return;
+      }
+      list.innerHTML = data.tasks.map(t => `
+        <div class="task-card">
+          <div>
+            <div class="task-title">${t.title}</div>
+            <div class="task-meta">Assigned to: ${t.student_name} | Due: ${t.due_date ? t.due_date.split("T")[0] : "N/A"}</div>
+          </div>
+          <span class="status-badge ${t.status}">${t.status}</span>
+        </div>
+      `).join("");
+    } catch {
+      document.getElementById("tasksList").innerHTML = '<p style="color:var(--muted)">Could not load tasks.</p>';
+    }
+  }
+
+  async function assignTask() {
+    const title = document.getElementById("title").value.trim();
+    const description = document.getElementById("description").value.trim();
+    const due_date = document.getElementById("due_date").value;
+    const assigned_to = document.getElementById("studentSelect").value;
+    const alertMsg = document.getElementById("alertMsg");
+    const btn = document.getElementById("assignBtn");
+
+    alertMsg.className = "alert";
+
+    if (!title || !assigned_to) {
+      alertMsg.className = "alert error";
+      alertMsg.textContent = "Title aur Student select karo!";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Assigning...";
+
+    try {
+      const res = await fetch(`${API}/addtask`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, description, due_date, assigned_to })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alertMsg.className = "alert success";
+        alertMsg.textContent = data.message;
+        document.getElementById("title").value = "";
+        document.getElementById("description").value = "";
+        document.getElementById("due_date").value = "";
+        document.getElementById("studentSelect").value = "";
+        loadAllTasks();
+      } else {
+        alertMsg.className = "alert error";
+        alertMsg.textContent = data.message;
+      }
+    } catch {
+      alertMsg.className = "alert error";
+      alertMsg.textContent = "Cannot connect to server!";
+    }
+
+    btn.disabled = false;
+    btn.textContent = "Assign Task →";
+  }
+</script>
+</body>
+</html>
